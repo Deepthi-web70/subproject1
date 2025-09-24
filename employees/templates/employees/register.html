@@ -1,0 +1,289 @@
+{% extends 'base.html' %}
+
+{% block title %}Register - Employee Management System{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow">
+            <div class="card-header bg-success text-white text-center">
+                <i class="fas fa-user-plus fa-2x mb-2"></i>
+                <h4>Create New Account</h4>
+                <p class="mb-0">Join the Employee Management System</p>
+            </div>
+            <div class="card-body p-4">
+                <form method="post" id="registrationForm">
+                    {% csrf_token %}
+                    
+                    <!-- Username Field -->
+                    <div class="mb-3">
+                        <label for="{{ form.username.id_for_label }}" class="form-label">
+                            <i class="fas fa-user me-2"></i>Username *
+                        </label>
+                        {{ form.username }}
+                        {% if form.username.errors %}
+                            <div class="invalid-feedback d-block">
+                                {% for error in form.username.errors %}
+                                    <small class="text-danger">{{ error }}</small>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        <div class="form-text">Required. 150 characters or fewer. Letters, digits and @/./+/-/_ only.</div>
+                    </div>
+                    
+                    <!-- Email Field -->
+                    <div class="mb-3">
+                        <label for="{{ form.email.id_for_label }}" class="form-label">
+                            <i class="fas fa-envelope me-2"></i>Email Address *
+                        </label>
+                        {{ form.email }}
+                        {% if form.email.errors %}
+                            <div class="invalid-feedback d-block">
+                                {% for error in form.email.errors %}
+                                    <small class="text-danger">{{ error }}</small>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        <div class="form-text">Enter a valid email address. This will be used for notifications.</div>
+                    </div>
+                    
+                    <!-- First Name Field -->
+                    <div class="mb-3">
+                        <label for="{{ form.first_name.id_for_label }}" class="form-label">
+                            <i class="fas fa-signature me-2"></i>First Name *
+                        </label>
+                        {{ form.first_name }}
+                        {% if form.first_name.errors %}
+                            <div class="invalid-feedback d-block">
+                                {% for error in form.first_name.errors %}
+                                    <small class="text-danger">{{ error }}</small>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Last Name Field -->
+                    <div class="mb-3">
+                        <label for="{{ form.last_name.id_for_label }}" class="form-label">
+                            <i class="fas fa-signature me-2"></i>Last Name *
+                        </label>
+                        {{ form.last_name }}
+                        {% if form.last_name.errors %}
+                            <div class="invalid-feedback d-block">
+                                {% for error in form.last_name.errors %}
+                                    <small class="text-danger">{{ error }}</small>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Password Field -->
+                    <div class="mb-3">
+                        <label for="{{ form.password1.id_for_label }}" class="form-label">
+                            <i class="fas fa-lock me-2"></i>Password *
+                        </label>
+                        {{ form.password1 }}
+                        {% if form.password1.errors %}
+                            <div class="invalid-feedback d-block">
+                                {% for error in form.password1.errors %}
+                                    <small class="text-danger">{{ error }}</small>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        <div class="form-text">
+                            <ul class="list-unstyled">
+                                <li id="length" class="text-muted"><i class="fas fa-circle-notch fa-xs"></i> At least 8 characters</li>
+                                <li id="uppercase" class="text-muted"><i class="fas fa-circle-notch fa-xs"></i> Contains uppercase letters</li>
+                                <li id="lowercase" class="text-muted"><i class="fas fa-circle-notch fa-xs"></i> Contains lowercase letters</li>
+                                <li id="number" class="text-muted"><i class="fas fa-circle-notch fa-xs"></i> Contains numbers</li>
+                                <li id="special" class="text-muted"><i class="fas fa-circle-notch fa-xs"></i> Contains special characters</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <!-- Password Confirmation Field -->
+                    <div class="mb-3">
+                        <label for="{{ form.password2.id_for_label }}" class="form-label">
+                            <i class="fas fa-lock me-2"></i>Password Confirmation *
+                        </label>
+                        {{ form.password2 }}
+                        {% if form.password2.errors %}
+                            <div class="invalid-feedback d-block">
+                                {% for error in form.password2.errors %}
+                                    <small class="text-danger">{{ error }}</small>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        <div class="form-text">Enter the same password as before, for verification.</div>
+                    </div>
+                    
+                    <!-- Terms Agreement (Optional) -->
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="agreeTerms" required>
+                        <label class="form-check-label" for="agreeTerms">
+                            I agree to the <a href="#" class="text-decoration-none">terms and conditions</a>
+                        </label>
+                    </div>
+                    
+                    <!-- Submit Button -->
+                    <button type="submit" class="btn btn-success w-100 mb-3">
+                        <i class="fas fa-user-plus me-2"></i>Create Account
+                    </button>
+                </form>
+                
+                <!-- Divider -->
+                <hr class="my-3">
+                
+                <!-- Login Link -->
+                <div class="text-center">
+                    <p class="mb-0">Already have an account?</p>
+                    <a href="{% url 'login' %}" class="btn btn-outline-primary w-100">
+                        <i class="fas fa-sign-in-alt me-2"></i>Sign In Here
+                    </a>
+                </div>
+            </div>
+            <div class="card-footer text-center text-muted">
+                <small>&copy; 2024 Employee Management System</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- JavaScript for Password Strength Indicator -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const passwordInput = document.getElementById('{{ form.password1.id_for_label }}');
+    const requirements = {
+        length: document.getElementById('length'),
+        uppercase: document.getElementById('uppercase'),
+        lowercase: document.getElementById('lowercase'),
+        number: document.getElementById('number'),
+        special: document.getElementById('special')
+    };
+
+    // Password strength checker
+    function checkPasswordStrength(password) {
+        // Check length
+        if (password.length >= 8) {
+            requirements.length.innerHTML = '<i class="fas fa-check-circle text-success"></i> At least 8 characters';
+        } else {
+            requirements.length.innerHTML = '<i class="fas fa-circle-notch fa-xs"></i> At least 8 characters';
+        }
+
+        // Check uppercase
+        if (/[A-Z]/.test(password)) {
+            requirements.uppercase.innerHTML = '<i class="fas fa-check-circle text-success"></i> Contains uppercase letters';
+        } else {
+            requirements.uppercase.innerHTML = '<i class="fas fa-circle-notch fa-xs"></i> Contains uppercase letters';
+        }
+
+        // Check lowercase
+        if (/[a-z]/.test(password)) {
+            requirements.lowercase.innerHTML = '<i class="fas fa-check-circle text-success"></i> Contains lowercase letters';
+        } else {
+            requirements.lowercase.innerHTML = '<i class="fas fa-circle-notch fa-xs"></i> Contains lowercase letters';
+        }
+
+        // Check numbers
+        if (/[0-9]/.test(password)) {
+            requirements.number.innerHTML = '<i class="fas fa-check-circle text-success"></i> Contains numbers';
+        } else {
+            requirements.number.innerHTML = '<i class="fas fa-circle-notch fa-xs"></i> Contains numbers';
+        }
+
+        // Check special characters
+        if (/[^A-Za-z0-9]/.test(password)) {
+            requirements.special.innerHTML = '<i class="fas fa-check-circle text-success"></i> Contains special characters';
+        } else {
+            requirements.special.innerHTML = '<i class="fas fa-circle-notch fa-xs"></i> Contains special characters';
+        }
+    }
+
+    // Live password strength feedback
+    if (passwordInput) {
+        passwordInput.addEventListener('input', function() {
+            checkPasswordStrength(this.value);
+        });
+    }
+
+    // Form validation
+    const form = document.getElementById('registrationForm');
+    form.addEventListener('submit', function(e) {
+        const password1 = document.getElementById('{{ form.password1.id_for_label }}').value;
+        const password2 = document.getElementById('{{ form.password2.id_for_label }}').value;
+        const agreeTerms = document.getElementById('agreeTerms').checked;
+
+        if (password1 !== password2) {
+            e.preventDefault();
+            alert('Passwords do not match. Please check and try again.');
+            return false;
+        }
+
+        if (!agreeTerms) {
+            e.preventDefault();
+            alert('Please agree to the terms and conditions.');
+            return false;
+        }
+
+        // Add loading state
+        const submitBtn = form.querySelector('button[type="submit"]');
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Creating Account...';
+        submitBtn.disabled = true;
+    });
+
+    // Show/hide password functionality
+    const passwordFields = document.querySelectorAll('input[type="password"]');
+    passwordFields.forEach(function(field) {
+        const toggleBtn = document.createElement('i');
+        toggleBtn.className = 'fas fa-eye position-absolute top-50 end-0 me-3 translate-middle-y text-muted';
+        toggleBtn.style.cursor = 'pointer';
+        toggleBtn.style.zIndex = '5';
+        
+        field.parentNode.style.position = 'relative';
+        field.parentNode.appendChild(toggleBtn);
+        
+        toggleBtn.addEventListener('click', function() {
+            const type = field.getAttribute('type') === 'password' ? 'text' : 'password';
+            field.setAttribute('type', type);
+            this.classList.toggle('fa-eye');
+            this.classList.toggle('fa-eye-slash');
+        });
+    });
+
+    // Initialize Bootstrap validation styling
+    const forms = document.querySelectorAll('.needs-validation');
+    Array.prototype.slice.call(forms).forEach(function(form) {
+        form.addEventListener('submit', function(event) {
+            if (!form.checkValidity()) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            form.classList.add('was-validated');
+        }, false);
+    });
+});
+</script>
+
+<style>
+/* Custom styling for password strength indicators */
+.list-unstyled li {
+    font-size: 0.9rem;
+    margin-bottom: 0.2rem;
+}
+
+.fa-check-circle {
+    font-size: 0.8rem;
+}
+
+.fa-circle-notch {
+    font-size: 0.6rem;
+}
+
+/* Position eye icons properly */
+.position-absolute {
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+}
+</style>
+{% endblock %}

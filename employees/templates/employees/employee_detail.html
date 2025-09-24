@@ -1,0 +1,196 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ employee.get_full_name }} - Employee Details{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Employee Profile Card -->
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <h4>
+                    <i class="fas fa-user me-2"></i>{{ employee.get_full_name }}
+                </h4>
+                {% if user.employee.role in 'admin,hr' or user.employee == employee %}
+                <div class="btn-group">
+                    <a href="{% url 'add_document' employee.id %}" class="btn btn-outline-light btn-sm">
+                        <i class="fas fa-upload"></i> Add Document
+                    </a>
+                    {% if user.employee.role in 'admin,hr' %}
+                    <a href="#" class="btn btn-outline-light btn-sm" onclick="editProfile({{ employee.id }})">
+                        <i class="fas fa-edit"></i> Edit
+                    </a>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+            <div class="card-body">
+                <!-- Profile Picture and Basic Info -->
+                <div class="row mb-4">
+                    <div class="col-md-3 text-center">
+                        {% if employee.profile_picture %}
+                            <img src="{{ employee.profile_picture.url }}" alt="{{ employee.get_full_name }}" class="img-fluid rounded-circle mb-3" style="width: 150px; height: 150px; object-fit: cover;">
+                        {% else %}
+                            <div class="bg-secondary rounded-circle d-flex align-items-center justify-content-center mb-3 mx-auto" style="width: 150px; height: 150px;">
+                                <i class="fas fa-user fa-3x text-white"></i>
+                            </div>
+                        {% endif %}
+                        <p class="fw-bold">{{ employee.get_role_display }}</p>
+                    </div>
+                    <div class="col-md-9">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p><strong>Employee ID:</strong> {{ employee.employee_id }}</p>
+                                <p><strong>Position:</strong> {{ employee.position }}</p>
+                                <p><strong>Department:</strong> 
+                                    <span class="badge bg-primary">{{ employee.department }}</span>
+                                </p>
+                                <p><strong>Date Joined:</strong> {{ employee.date_joined|date:"F d, Y" }}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <p><strong>Email:</strong> {{ employee.get_email }}</p>
+                                <p><strong>Phone:</strong> {{ employee.phone_number|default:"Not provided" }}</p>
+                                <p><strong>Address:</strong> {{ employee.address|default:"Not provided" }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Employment Details -->
+                <div class="row">
+                    <div class="col-12">
+                        <h6 class="text-muted mb-3">
+                            <i class="fas fa-briefcase me-2"></i>Employment Details
+                        </h6>
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <p><strong>Username:</strong> {{ employee.user.username }}</p>
+                                <p><strong>Full Name:</strong> {{ employee.get_full_name }}</p>
+                                <p><strong>Role:</strong> 
+                                    <span class="badge bg-{% if employee.role == 'admin' %}danger{% elif employee.role == 'hr' %}warning{% else %}success{% endif %}">
+                                        {{ employee.get_role_display }}
+                                    </span>
+                                </p>
+                                <!-- Future integration points -->
+                                <p><strong>Training Progress:</strong> 
+                                    <a href="/training/" class="text-decoration-none">View Training (Coming Soon)</a>
+                                </p>
+                                <p><strong>Salary Details:</strong> 
+                                    <a href="/salary-leave/" class="text-decoration-none">View Salary (Coming Soon)</a>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Documents Section -->
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5>
+                    <i class="fas fa-file-alt me-2"></i>Uploaded Documents ({{ documents.count }})
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if documents %}
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Title</th>
+                                <th>Type</th>
+                                <th>Description</th>
+                                <th>Uploaded On</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for document in documents %}
+                            <tr>
+                                <td>
+                                    <strong>{{ document.title }}</strong>
+                                    <br><small class="text-muted">File: {{ document.file.name|cut:"documents/" }}</small>
+                                </td>
+                                <td>
+                                    <span class="badge bg-secondary">{{ document.get_document_type_display }}</span>
+                                </td>
+                                <td>{{ document.description|default:"No description" }}</td>
+                                <td>{{ document.uploaded_at|date:"M d, Y H:i" }}</td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        <a href="{{ document.file.url }}" class="btn btn-sm btn-success" title="Download" download>
+                                            <i class="fas fa-download"></i>
+                                        </a>
+                                        {% if user.employee.role in 'admin,hr' or user.employee == employee %}
+                                        <a href="{% url 'delete_document' document.id %}" class="btn btn-sm btn-danger" title="Delete">
+                                            <i class="fas fa-trash"></i>
+                                        </a>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="fas fa-file-upload fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">No documents uploaded yet.</h5>
+                    {% if user.employee.role in 'admin,hr' or user.employee == employee %}
+                    <a href="{% url 'add_document' employee.id %}" class="btn btn-primary">
+                        <i class="fas fa-upload"></i> Upload First Document
+                    </a>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar with Quick Actions (for authorized users) -->
+    <div class="col-md-4">
+        <div class="card sticky-top" style="top: 20px;">
+            <div class="card-header bg-warning text-dark">
+                <h6>Quick Actions</h6>
+            </div>
+            <div class="card-body">
+                {% if user.employee.role in 'admin,hr' or user.employee == employee %}
+                <a href="{% url 'add_document' employee.id %}" class="btn btn-outline-primary btn-sm w-100 mb-2">
+                    <i class="fas fa-upload me-2"></i>Add Document
+                </a>
+                {% endif %}
+                {% if user.employee.role in 'admin,hr' %}
+                <a href="{% url 'employee_list' %}" class="btn btn-outline-secondary btn-sm w-100 mb-2">
+                    <i class="fas fa-users me-2"></i>View All Employees
+                </a>
+                <a href="{% url 'add_employee' %}" class="btn btn-outline-success btn-sm w-100 mb-2">
+                    <i class="fas fa-user-plus me-2"></i>Add New Employee
+                </a>
+                {% endif %}
+                <a href="{% url 'dashboard' %}" class="btn btn-outline-info btn-sm w-100">
+                    <i class="fas fa-home me-2"></i>Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- JavaScript for Edit Profile Modal (Optional Enhancement) -->
+<script>
+function editProfile(employeeId) {
+    // You can implement a modal for editing here, or redirect to a separate edit view
+    if (confirm('Redirect to edit profile?')) {
+        window.location.href = `/employees/${employeeId}/edit/`; // Assuming an edit URL
+    }
+}
+
+// Auto-download file preview (optional)
+document.querySelectorAll('a[download]').forEach(link => {
+    link.addEventListener('click', function(e) {
+        // Add any custom logic, like tracking downloads
+    });
+});
+</script>
+{% endblock %}

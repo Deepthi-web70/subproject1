@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+
+{% block title %}Login - Employee Management System{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-4">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white text-center">
+                <i class="fas fa-sign-in-alt fa-2x mb-2"></i>
+                <h4>Employee Login</h4>
+                <p class="mb-0">Sign in to your account</p>
+            </div>
+            <div class="card-body p-4">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <!-- Username Field -->
+                    <div class="mb-3">
+                        <label for="username" class="form-label">
+                            <i class="fas fa-user me-2"></i>Username
+                        </label>
+                        <input type="text" 
+                               class="form-control" 
+                               id="username" 
+                               name="username" 
+                               placeholder="Enter your username" 
+                               required 
+                               autofocus>
+                        {% if messages %}
+                            {% for message in messages %}
+                                {% if 'username' in message.message %}
+                                    <div class="text-danger small mt-1">{{ message }}</div>
+                                {% endif %}
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Password Field -->
+                    <div class="mb-3">
+                        <label for="password" class="form-label">
+                            <i class="fas fa-lock me-2"></i>Password
+                        </label>
+                        <input type="password" 
+                               class="form-control" 
+                               id="password" 
+                               name="password" 
+                               placeholder="Enter your password" 
+                               required>
+                        {% if messages %}
+                            {% for message in messages %}
+                                {% if 'password' in message.message %}
+                                    <div class="text-danger small mt-1">{{ message }}</div>
+                                {% endif %}
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Remember Me (Optional) -->
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="remember">
+                        <label class="form-check-label" for="remember">
+                            Remember me
+                        </label>
+                    </div>
+                    
+                    <!-- Login Button -->
+                    <button type="submit" class="btn btn-primary w-100 mb-3">
+                        <i class="fas fa-sign-in-alt me-2"></i>Login
+                    </button>
+                </form>
+                
+                <!-- Forgot Password Link (Optional - can be implemented later) -->
+                <div class="text-center">
+                    <a href="#" class="text-muted small">Forgot your password?</a>
+                </div>
+                
+                <!-- Divider -->
+                <hr class="my-3">
+                
+                <!-- Register Link -->
+                <div class="text-center">
+                    <p class="mb-0">Don't have an account?</p>
+                    <a href="{% url 'register' %}" class="btn btn-outline-success w-100">
+                        <i class="fas fa-user-plus me-2"></i>Create New Account
+                    </a>
+                </div>
+            </div>
+            <div class="card-footer text-center text-muted">
+                <small>&copy; 2024 Employee Management System</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Optional: Add some JavaScript for form validation or animations -->
+<script>
+    // Basic form validation
+    document.querySelector('form').addEventListener('submit', function(e) {
+        const username = document.getElementById('username').value.trim();
+        const password = document.getElementById('password').value;
+        
+        if (!username || !password) {
+            e.preventDefault();
+            alert('Please fill in all fields.');
+            return false;
+        }
+    });
+    
+    // Show/hide password (optional enhancement)
+    const passwordInput = document.getElementById('password');
+    const togglePassword = document.createElement('i');
+    togglePassword.className = 'fas fa-eye position-absolute top-50 end-0 me-3 translate-middle-y text-muted';
+    togglePassword.style.cursor = 'pointer';
+    passwordInput.parentNode.style.position = 'relative';
+    passwordInput.parentNode.appendChild(togglePassword);
+    
+    togglePassword.addEventListener('click', function() {
+        const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+        passwordInput.setAttribute('type', type);
+        this.classList.toggle('fa-eye');
+        this.classList.toggle('fa-eye-slash');
+    });
+</script>
+{% endblock %}
